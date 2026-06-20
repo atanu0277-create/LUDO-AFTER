@@ -1,0 +1,261 @@
+<!-- public/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0c29" />
+  <meta name="description" content="Real-time multiplayer Ludo game." />
+  <title>Ludo Online — Multiplayer</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0c29'/%3E%3Ccircle cx='20' cy='20' r='7' fill='%23e74c3c'/%3E%3Ccircle cx='44' cy='20' r='7' fill='%233498db'/%3E%3Ccircle cx='20' cy='44' r='7' fill='%232ecc71'/%3E%3Ccircle cx='44' cy='44' r='7' fill='%23f1c40f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Loading / connecting overlay -->
+  <div id="loadingScreen" class="screen active">
+    <div class="loader-logo">
+      <div class="logo-dots">
+        <span class="ld red"></span><span class="ld blue"></span><span class="ld green"></span><span class="ld yellow"></span>
+      </div>
+      <h1>Ludo <span class="grad">Online</span></h1>
+      <div class="spinner"></div>
+      <p class="muted">Connecting to server…</p>
+    </div>
+  </div>
+
+  <!-- ================= HOME / MENU SCREEN ================= -->
+  <div id="homeScreen" class="screen">
+    <div class="glass card menu-card">
+      <div class="brand">
+        <div class="logo-dots big">
+          <span class="ld red"></span><span class="ld blue"></span><span class="ld green"></span><span class="ld yellow"></span>
+        </div>
+        <h1>Ludo <span class="grad">Online</span></h1>
+        <p class="muted tagline">Real-time multiplayer • Fair crypto dice • AAA board</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btnCreate" class="btn btn-primary big">🎮 Create Room</button>
+        <button id="btnJoin" class="btn btn-secondary big">🔗 Join Room</button>
+        <button id="btnStats" class="btn btn-ghost big">📊 My Stats</button>
+        <button id="btnResume" class="btn btn-ghost big hidden">🔄 Resume Session</button>
+      </div>
+
+      <div class="howto muted">
+        <strong>How to play:</strong> Create a room, share the code, friends join & pick a color, everyone hits Ready, host starts. Roll a 6 to release a token. Capture opponents, race all 4 tokens home!
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CREATE ROOM SCREEN ================= -->
+  <div id="createScreen" class="screen">
+    <div class="glass card">
+      <button class="back-btn" data-back="homeScreen">← Back</button>
+      <h2>Create Room</h2>
+
+      <label class="field-label">Your Nickname</label>
+      <input id="createName" class="input" type="text" maxlength="12" placeholder="Enter nickname (max 12)" />
+
+      <label class="field-label">Number of Players</label>
+      <div class="player-count-row" id="playerCountRow">
+        <button class="count-btn" data-count="2">2</button>
+        <button class="count-btn active" data-count="3">3</button>
+        <button class="count-btn" data-count="4">4</button>
+      </div>
+
+      <label class="field-label">Choose Your Color</label>
+      <div class="color-picker" id="createColorPicker">
+        <button class="color-dot red active" data-color="red" title="Red"></button>
+        <button class="color-dot blue" data-color="blue" title="Blue"></button>
+        <button class="color-dot green" data-color="green" title="Green"></button>
+        <button class="color-dot yellow" data-color="yellow" title="Yellow"></button>
+      </div>
+
+      <button id="btnDoCreate" class="btn btn-primary big full">🚀 Create Room</button>
+      <p id="createError" class="error-text hidden"></p>
+    </div>
+  </div>
+
+  <!-- ================= JOIN ROOM SCREEN ================= -->
+  <div id="joinScreen" class="screen">
+    <div class="glass card">
+      <button class="back-btn" data-back="homeScreen">← Back</button>
+      <h2>Join Room</h2>
+
+      <label class="field-label">Your Nickname</label>
+      <input id="joinName" class="input" type="text" maxlength="12" placeholder="Enter nickname (max 12)" />
+
+      <label class="field-label">Room Code</label>
+      <input id="joinCode" class="input code-input" type="text" maxlength="7" placeholder="ABC1234" />
+
+      <button id="btnDoJoin" class="btn btn-primary big full">🔗 Join Room</button>
+      <p id="joinError" class="error-text hidden"></p>
+      <p id="joinSpectator" class="info-text hidden">Room is full/started — joining as 👁 Spectator.</p>
+    </div>
+  </div>
+
+  <!-- ================= STATS SCREEN ================= -->
+  <div id="statsScreen" class="screen">
+    <div class="glass card">
+      <button class="back-btn" data-back="homeScreen">← Back</button>
+      <h2>📊 Your Stats</h2>
+      <div id="statsGrid" class="stats-grid"></div>
+      <button id="btnResetStats" class="btn btn-ghost">Reset Stats</button>
+    </div>
+  </div>
+
+  <!-- ================= LOBBY SCREEN ================= -->
+  <div id="lobbyScreen" class="screen">
+    <div class="lobby-wrap">
+      <div class="glass card lobby-main">
+        <div class="room-header">
+          <div>
+            <h2>Waiting Lobby</h2>
+            <div class="room-code-box">
+              <span class="label">Room Code:</span>
+              <span id="lobbyCode" class="room-code">------</span>
+              <button id="btnCopyCode" class="btn btn-ghost small">📋 Copy</button>
+            </div>
+          </div>
+          <div class="lobby-actions">
+            <button id="btnLeaveLobby" class="btn btn-ghost small">🚪 Leave</button>
+            <button id="btnDeleteRoom" class="btn btn-danger small hidden">❌ Delete</button>
+          </div>
+        </div>
+
+        <div class="lobby-meta">
+          <span id="lobbyPlayerCount" class="meta-chip">Players: 0/0</span>
+          <span id="lobbySpectatorChip" class="meta-chip">👁 0</span>
+        </div>
+
+        <div id="lobbyPlayers" class="player-cards-grid"></div>
+
+        <div id="hostControls" class="host-controls hidden">
+          <button id="btnStartGame" class="btn btn-primary big full" disabled>▶ Start Game</button>
+          <p id="startHint" class="muted small">Waiting for all players to be ready…</p>
+        </div>
+        <div id="readyControls" class="ready-controls">
+          <button id="btnReady" class="btn btn-secondary big full">⬜ Mark Ready</button>
+        </div>
+      </div>
+
+      <div class="glass card lobby-chat">
+        <div class="chat-head">
+          <h3>💬 Lobby Chat</h3>
+        </div>
+        <div id="lobbyChatLog" class="chat-log"></div>
+        <div class="chat-input-row">
+          <input id="lobbyChatInput" class="input" type="text" maxlength="200" placeholder="Type a message…" />
+          <button id="btnLobbyChatSend" class="btn btn-primary small">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <div id="gameScreen" class="screen">
+    <div class="game-layout">
+      <!-- Left sidebar: players + dice history -->
+      <aside class="game-side left">
+        <div class="glass panel">
+          <h3 class="panel-title">Players</h3>
+          <div id="gamePlayers" class="game-players-list"></div>
+        </div>
+        <div class="glass panel collapsible" id="diceHistoryPanel">
+          <div class="panel-head">
+            <h3 class="panel-title">Last Rolls</h3>
+            <button class="collapse-btn" data-target="diceHistoryBody">▾</button>
+          </div>
+          <div id="diceHistoryBody" class="dice-history-body"></div>
+        </div>
+      </aside>
+
+      <!-- Center: board + top bar -->
+      <div class="game-center">
+        <div class="game-topbar glass">
+          <div class="turn-indicator" id="turnIndicator">
+            <span class="ti-label">Turn:</span>
+            <span class="ti-name" id="turnName">—</span>
+          </div>
+          <div class="timer-wrap" id="timerWrap">
+            <svg class="timer-ring" width="46" height="46" viewBox="0 0 46 46">
+              <circle class="timer-bg" cx="23" cy="23" r="20"></circle>
+              <circle class="timer-fg" id="timerCircle" cx="23" cy="23" r="20"></circle>
+            </svg>
+            <span class="timer-num" id="timerNum">30</span>
+          </div>
+          <div class="topbar-actions">
+            <button id="btnSound" class="icon-btn" title="Toggle sound">🔊</button>
+            <button id="btnMusic" class="icon-btn" title="Toggle music">🎵</button>
+            <button id="btnLeaveGame" class="btn btn-ghost small">🚪 Leave</button>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <canvas id="board" width="600" height="600"></canvas>
+          <div id="boardOverlay" class="board-overlay hidden">
+            <div class="overlay-card glass">
+              <div class="overlay-msg" id="overlayMsg"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-actionbar glass">
+          <button id="btnRoll" class="btn btn-primary dice-btn" disabled>
+            <span class="dice-face" id="diceFace">⚂</span>
+            <span class="dice-label">Roll Dice</span>
+          </button>
+          <div class="action-hint" id="actionHint">Waiting for your turn…</div>
+        </div>
+      </div>
+
+      <!-- Right sidebar: chat -->
+      <aside class="game-side right">
+        <div class="glass panel collapsible chat-panel">
+          <div class="panel-head">
+            <h3 class="panel-title">💬 Chat</h3>
+            <button class="collapse-btn" data-target="gameChatLog">▾</button>
+          </div>
+          <div id="gameChatLog" class="chat-log"></div>
+          <div class="chat-input-row">
+            <input id="gameChatInput" class="input" type="text" maxlength="200" placeholder="Type a message…" />
+            <button id="btnGameChatSend" class="btn btn-primary small">Send</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile bottom nav for panels -->
+    <div class="mobile-tabs">
+      <button class="mtab active" data-panel="center"> Board</button>
+      <button class="mtab" data-panel="left"> Players</button>
+      <button class="mtab" data-panel="right"> Chat</button>
+    </div>
+  </div>
+
+  <!-- ================= GAME OVER MODAL ================= -->
+  <div id="gameOverModal" class="modal hidden">
+    <div class="glass modal-card">
+      <h1 class="gameover-title">🏆 Game Over</h1>
+      <div id="rankList" class="rank-list"></div>
+      <div id="matchStats" class="match-stats"></div>
+      <div class="modal-actions">
+        <button id="btnPlayAgain" class="btn btn-primary big">🔁 Play Again</button>
+        <button id="btnGoHome" class="btn btn-ghost big"> Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti canvas (overlay) -->
+  <canvas id="confetti" class="confetti-canvas"></canvas>
+
+  <!-- Toast container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="board-data.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>

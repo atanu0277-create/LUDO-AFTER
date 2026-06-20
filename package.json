@@ -1,0 +1,27 @@
+{
+  "name": "ludo-online",
+  "version": "1.0.0",
+  "description": "Real-time multiplayer Ludo game with AAA UI. Node.js, Express, Socket.io, vanilla JS canvas client.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "ludo",
+    "multiplayer",
+    "game",
+    "socket.io",
+    "realtime"
+  ],
+  "author": "Ludo Online",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "nanoid": "^3.3.7",
+    "socket.io": "^4.7.5"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

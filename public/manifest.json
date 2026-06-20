@@ -1,0 +1,24 @@
+{
+  "name": "Ludo Online",
+  "short_name": "Ludo",
+  "description": "Real-time multiplayer Ludo game.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f0c29",
+  "theme_color": "#8e44ad",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%230f0c29'/%3E%3Ccircle cx='60' cy='60' r='20' fill='%23e74c3c'/%3E%3Ccircle cx='132' cy='60' r='20' fill='%233498db'/%3E%3Ccircle cx='60' cy='132' r='20' fill='%232ecc71'/%3E%3Ccircle cx='132' cy='132' r='20' fill='%23f1c40f'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%230f0c29'/%3E%3Ccircle cx='160' cy='160' r='55' fill='%23e74c3c'/%3E%3Ccircle cx='352' cy='160' r='55' fill='%233498db'/%3E%3Ccircle cx='160' cy='352' r='55' fill='%232ecc71'/%3E%3Ccircle cx='352' cy='352' r='55' fill='%23f1c40f'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
